@@ -1,84 +1,86 @@
-# Link Shortener Dashboard App
+# Link Shortener Dashboard
 
-Minimal manual scaffold for the Ralph benchmark app defined by the root-level PRD.
+A full-stack link shortener with a dashboard UI. Built as a Ralph benchmark app.
+
+## Features
+
+- Create short links with optional custom slug, title, expiry date, and tags
+- Dashboard table with search, status filter, and pagination
+- Edit and soft-delete links
+- Redirect engine — `/{slug}` redirects to destination and records a click event
+- Expired and deleted links show a friendly not-found page
+- Analytics page per link (total clicks, recent clicks, last clicked, click history)
+- Seed data with active, expired, and deleted examples
 
 ## Stack
 
-- Next.js App Router
-- TypeScript
-- SQLite
-- Drizzle ORM
-- Zod
-- Vitest
-- Playwright
+- **Framework:** Next.js 16 (App Router)
+- **Language:** TypeScript
+- **Database:** SQLite via Drizzle ORM
+- **Validation:** Zod
+- **Styling:** Tailwind CSS
+- **Unit/Integration Tests:** Vitest
+- **E2E Tests:** Playwright
 
-## Install
+## Setup
 
 ```bash
 npm install
 ```
 
-## Local Development
+### Database
+
+Apply migrations and seed demo data:
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+The SQLite file lives at `drizzle/local.db`.
+
+## Running locally
 
 ```bash
 npm run dev
 ```
 
-The app runs at `http://localhost:3000`.
+App runs at <http://localhost:3000>.
 
-## Quality Commands
+## Quality commands
 
 ```bash
-npm run build
-npm run typecheck
-npm run lint
-npm run test
+npm run build       # Production build
+npm run typecheck   # TypeScript check (no emit)
+npm run lint        # ESLint
+npm run test        # Vitest unit/integration tests
 ```
 
-## Playwright
+## End-to-end tests (Playwright)
 
-Install the browser once on a new machine:
+Install the browser once:
 
 ```bash
 npx playwright install chromium
 ```
 
-Run end-to-end tests:
+Start the dev server first, then run tests:
 
 ```bash
-npm run test:e2e
+npm run dev -- --hostname 127.0.0.1 --port 3100  # in one terminal
+npm run test:e2e                                   # in another
 ```
 
-## Database
+Playwright resets and re-seeds the database automatically before each run via `globalSetup`.
 
-The local SQLite file lives at `drizzle/local.db`.
-
-Generate migrations after schema changes:
+## Database commands
 
 ```bash
-npm run db:generate
+npm run db:generate   # Generate migration files after schema changes
+npm run db:migrate    # Apply pending migrations
+npm run db:seed       # Insert demo user, links, tags, and click events
 ```
 
-Apply migrations:
+## Dummy auth
 
-```bash
-npm run db:migrate
-```
-
-Seed the dummy benchmark user and starter record:
-
-```bash
-npm run db:seed
-```
-
-## Current Scope
-
-This scaffold only includes:
-
-- placeholder dashboard shell
-- initial SQLite and Drizzle wiring
-- foundation schema for users, links, and clicks
-- Vitest smoke coverage
-- Playwright smoke coverage
-
-Feature work is intentionally deferred to later Ralph issue slices.
+All links belong to a single hardcoded demo user (`userId = "demo-user"`). No login is required.
