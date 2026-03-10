@@ -31,6 +31,12 @@ export async function GET(request: NextRequest) {
         sql`${links.slug} LIKE ${"%" + q + "%"}`,
         sql`${links.title} LIKE ${"%" + q + "%"}`,
         sql`${links.destinationUrl} LIKE ${"%" + q + "%"}`,
+        sql`EXISTS (
+          SELECT 1 FROM ${linkTags}
+          INNER JOIN ${tags} ON ${linkTags.tagId} = ${tags.id}
+          WHERE ${linkTags.linkId} = ${links.id}
+          AND ${tags.name} LIKE ${"%" + q + "%"}
+        )`,
       )!,
     );
   }

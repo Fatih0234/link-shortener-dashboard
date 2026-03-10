@@ -42,6 +42,20 @@ test.describe("Dashboard", () => {
     await expect(page.getByText("Next.js Docs")).not.toBeVisible();
   });
 
+  test("search filters links by tag name", async ({ page }) => {
+    await page.goto("/");
+
+    // Set status to "all" so GitHub (active-3, tagged "social") is visible
+    await page.locator("#status-filter").selectOption("all");
+
+    const search = page.getByRole("searchbox", { name: "Search links" });
+    await search.fill("social");
+
+    await expect(page.getByText("GitHub")).toBeVisible();
+    await expect(page.getByText("Next.js Docs")).not.toBeVisible();
+    await expect(page.getByText("Drizzle ORM")).not.toBeVisible();
+  });
+
   test("status filter shows only expired links", async ({ page }) => {
     await page.goto("/");
 
