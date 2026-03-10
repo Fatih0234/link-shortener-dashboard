@@ -10,7 +10,8 @@ fi
 issue_number="$1"
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 prompt_file="$repo_root/.ralph/gh-issue-prompt.md"
-prompt_backup=""
+config_file="$repo_root/.ralph/gh-issue-config.yml"
+verification_root="$repo_root"
 
 if ! command -v gh >/dev/null 2>&1; then
   echo "gh is required" >&2
@@ -68,27 +69,51 @@ $issue_body
 - Do not start unrelated backlog items.
 - Stop once this issue is fully implemented and verified.
 - Print exactly \`LOOP_COMPLETE\` on its own line as the final output when the issue is done.
+- The wrapper will run independent verification after Ralph exits, so do not claim tests passed unless the commands actually succeeded in this branch/worktree.
 
 Begin by restating the acceptance criteria from the issue, inspecting the current code, and implementing the smallest complete slice that closes it.
 EOF
 
 cd "$repo_root"
 
-if [[ -f PROMPT.md ]]; then
-  prompt_backup="$(mktemp)"
-  cp PROMPT.md "$prompt_backup"
-fi
+cp ralph.yml "$config_file"
+python3 - <<'PY' "$config_file" "$prompt_file"
+from pathlib import Path
+import sys
+
+config_path = Path(sys.argv[1])
+prompt_path = Path(sys.argv[2]).relative_to(config_path.parent.parent)
+text = config_path.read_text()
+text = text.replace('  prompt_file: "PROMPT.md"', f'  prompt_file: "{prompt_path.as_posix()}"')
+config_path.write_text(text)
+PY
 
 cleanup() {
-  if [[ -n "$prompt_backup" && -f "$prompt_backup" ]]; then
-    cp "$prompt_backup" "$repo_root/PROMPT.md"
-    rm -f "$prompt_backup"
-  fi
   rm -f "$prompt_file"
+  rm -f "$config_file"
 }
 
 trap cleanup EXIT
 
-cp "$prompt_file" "$repo_root/PROMPT.md"
 export COPILOT_ALLOW_ALL=true
-ralph run -c ralph.yml
+ralph run -c "$config_file"
+
+if [[ -d "$repo_root/.worktrees" ]]; then
+  latest_worktree="$({
+    find "$repo_root/.worktrees" -mindepth 1 -maxdepth 1 -type d -print0 2>/dev/null \
+      | xargs -0 stat -f '%m %N' 2>/dev/null \
+      | sort -nr \
+      | head -n 1 \
+      | cut -d' ' -f2-
+  } || true)"
+  if [[ -n "$latest_worktree" ]]; then
+    verification_root="$latest_worktree"
+  fi
+fi
+
+cd "$verification_root/app"
+npm run db:migrate
+npm run typecheck
+npm run lint
+npm run test
+npm run test:e2e
