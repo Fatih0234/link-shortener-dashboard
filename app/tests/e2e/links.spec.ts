@@ -51,7 +51,7 @@ test.describe("Dashboard", () => {
     const search = page.getByRole("searchbox", { name: "Search links" });
     await search.fill("social");
 
-    await expect(page.getByText("GitHub")).toBeVisible();
+    await expect(page.locator("tbody").getByText("GitHub", { exact: true })).toBeVisible();
     await expect(page.getByText("Next.js Docs")).not.toBeVisible();
     await expect(page.getByText("Drizzle ORM")).not.toBeVisible();
   });

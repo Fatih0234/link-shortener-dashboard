@@ -2,6 +2,10 @@
  * reset-db.ts — deletes all data from every table and re-seeds with fixtures.
  * Used by Playwright globalSetup to guarantee a clean starting state.
  */
+import path from "node:path";
+
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+
 import { db, sqlite } from "../src/db/client";
 import { clicks, linkTags, links, tags, users } from "../src/db/schema";
 import {
@@ -11,6 +15,10 @@ import {
 } from "../src/lib/constants";
 
 try {
+  migrate(db, {
+    migrationsFolder: path.resolve(process.cwd(), "drizzle/migrations"),
+  });
+
   // Wipe in dependency order (FK-safe)
   db.delete(clicks).run();
   db.delete(linkTags).run();
