@@ -1,4 +1,4 @@
-import { and, count, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, isNull, lt, max, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/db/client";
@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
       : Promise.resolve([]),
     linkIds.length > 0
       ? db
-          .select({ linkId: clicks.linkId, count: count() })
+          .select({ linkId: clicks.linkId, count: count(), lastClickedAt: max(clicks.clickedAt) })
           .from(clicks)
           .where(sql`${clicks.linkId} IN ${linkIds}`)
           .groupBy(clicks.linkId)
@@ -85,13 +85,16 @@ export async function GET(request: NextRequest) {
     tagsByLink.get(t.linkId)!.push(t.name);
   }
 
-  const clicksByLink = new Map<string, number>(clickCounts.map((c) => [c.linkId, c.count]));
+  const clicksByLink = new Map<string, { count: number; lastClickedAt: string | null }>(
+    clickCounts.map((c) => [c.linkId, { count: c.count, lastClickedAt: c.lastClickedAt ?? null }]),
+  );
 
   const data = rows.map((link) => ({
     ...link,
     status: getLinkStatus(link),
     tags: tagsByLink.get(link.id) ?? [],
-    clickCount: clicksByLink.get(link.id) ?? 0,
+    clickCount: clicksByLink.get(link.id)?.count ?? 0,
+    lastClickedAt: clicksByLink.get(link.id)?.lastClickedAt ?? null,
   }));
 
   return NextResponse.json({
