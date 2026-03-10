@@ -1,8 +1,0 @@
-[2m2026-03-10T10:18:44.912207Z[0m [32m INFO[0m [2mralph[0m[2m:[0m Found existing scratchpad at '.ralph/agent/scratchpad.md', continuing from previous state
-[2m2026-03-10T10:18:44.920323Z[0m [33m WARN[0m [2mralph::loop_runner[0m[2m:[0m Interactive mode requested but stdout is not a TTY, falling back to autonomous
-[2m2026-03-10T10:18:44.925835Z[0m [32m INFO[0m [2mralph_core::event_loop[0m[2m:[0m Memory injection check: enabled=true, inject=Auto, workspace_root="/Volumes/T7/ralph-loop-experiment-copilot"
-[2m2026-03-10T10:18:44.925847Z[0m [32m INFO[0m [2mralph_core::event_loop[0m[2m:[0m Looking for memories at: "/Volumes/T7/ralph-loop-experiment-copilot/.ralph/agent/memories.md" (exists: true)
-[2m2026-03-10T10:18:44.928942Z[0m [32m INFO[0m [2mralph_core::event_loop[0m[2m:[0m Successfully loaded 1 memories from store
-[2m2026-03-10T10:18:44.928949Z[0m [32m INFO[0m [2mralph_core::event_loop[0m[2m:[0m Injecting 1 memories (327 chars) into prompt
-[2m2026-03-10T10:18:44.929247Z[0m [32m INFO[0m [2mralph_core::event_loop[0m[2m:[0m Injecting scratchpad (2809 chars) into prompt
-[2m2026-03-10T10:18:44.930243Z[0m [32m INFO[0m [2mralph_core::event_loop[0m[2m:[0m Injecting ready tasks (3 ready, 4 open, 5 closed) into prompt

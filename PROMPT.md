@@ -54,4 +54,9 @@ Only print `LOOP_COMPLETE` when all of the following are true:
 
 If the benchmark is not complete, do not print `LOOP_COMPLETE`.
 
+When the benchmark is complete, print exactly `LOOP_COMPLETE` on its own line as the final output for the run.
+Do not print a sentence containing that token.
+Do not continue with more iterations, more `git status` calls, or more test reruns after emitting it.
+If all tasks are closed and the quality gates are green, emit `LOOP_COMPLETE` immediately.
+
 Begin by reading `link-shortener-dashboard-prd.md`, assessing the current scaffold in `app/`, and choosing the highest-leverage missing slice.

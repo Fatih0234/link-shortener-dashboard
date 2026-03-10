@@ -13,7 +13,7 @@ Features:
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 15 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | Database | SQLite via Drizzle ORM (better-sqlite3) |
 | Styling | Tailwind CSS v4 |
 | Validation | Zod |
@@ -57,8 +57,7 @@ npm run typecheck     # tsc --noEmit
 npm run lint          # ESLint
 
 # Tests
-npm run test          # Vitest unit/integration tests (watch mode)
-npm run test:run      # Vitest single run
+npm run test          # Vitest unit/integration tests
 npm run test:e2e      # Playwright E2E tests (starts dev server automatically)
 
 # Database
@@ -100,3 +99,36 @@ app/
 
 This repository was produced by the [Ralph](https://github.com/your-org/ralph) agent benchmark.
 `link-shortener-dashboard-prd.md` is the source-of-truth PRD used to drive implementation.
+
+---
+
+## GitHub-driven Ralph workflow
+
+The original benchmark run was a one-shot Ralph prompt run. For follow-up work, use GitHub issues as the task source instead.
+
+### Connect the local repo to GitHub
+
+```bash
+git remote add origin https://github.com/Fatih0234/link-shortener-dashboard.git
+git push -u origin main
+```
+
+### Seed the remaining issue backlog
+
+```bash
+chmod +x scripts/gh-seed-remaining-issues.sh scripts/gh-ralph-run-issue.sh
+scripts/gh-seed-remaining-issues.sh
+```
+
+### Run Ralph against a single GitHub issue
+
+```bash
+scripts/gh-ralph-run-issue.sh <issue-number>
+```
+
+What this does:
+
+- fetches the GitHub issue body with `gh issue view`
+- generates an issue-specific Ralph prompt
+- enables `COPILOT_ALLOW_ALL=true`
+- runs Ralph only for that issue instead of the full PRD backlog
