@@ -58,3 +58,18 @@ Break the PRD into these slices in priority order:
 - The schema doesn't have tags yet — need to add before migrations
 - Need to import schema in db/client.ts for drizzle to type properly
 - The `drizzle/local.db` file exists already — need to run fresh migrations
+
+## Iteration 2 - 2026-03-10
+
+### Completed: API CRUD routes (task-1773113310-bd2a)
+- GET/POST /api/links with search, status filter, pagination
+- GET/PATCH/DELETE /api/links/[id] with soft-delete
+- Zod schemas in src/lib/validations.ts
+- Slug generator in src/lib/slug.ts
+- 18 unit tests pass, build clean
+
+### Next: Dashboard UI (task-1773113310-cfc3)
+- Real data table connected to GET /api/links
+- Search input, status filter
+- Delete action, edit action, create button
+
