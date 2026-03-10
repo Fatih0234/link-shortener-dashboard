@@ -107,21 +107,28 @@ export default function LinksTable() {
   const searchRef = useRef(search);
   searchRef.current = search;
 
+  const abortRef = useRef<AbortController | null>(null);
+
   const fetchLinks = useCallback(async (q: string, st: Status, pg: number) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
       const params = new URLSearchParams({ q, status: st, page: String(pg), limit: "20" });
-      const res = await fetch(`/api/links?${params}`);
+      const res = await fetch(`/api/links?${params}`, { signal: controller.signal });
       if (!res.ok) throw new Error(`Failed to load links (${res.status})`);
       const json: LinksApiResponse = await res.json();
       setLinks(json.data);
       setTotal(json.pagination.total);
       setTotalPages(json.pagination.totalPages);
     } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") return;
       setError(e instanceof Error ? e.message : "Unknown error");
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, []);
 
