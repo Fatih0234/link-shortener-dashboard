@@ -107,6 +107,9 @@ export default function LinksTable() {
   const searchRef = useRef(search);
   searchRef.current = search;
 
+  const statusRef = useRef(status);
+  statusRef.current = status;
+
   const abortRef = useRef<AbortController | null>(null);
 
   const fetchLinks = useCallback(async (q: string, st: Status, pg: number) => {
@@ -136,7 +139,7 @@ export default function LinksTable() {
   useEffect(() => {
     const id = setTimeout(() => {
       setPage(1);
-      void fetchLinks(search, status, 1);
+      void fetchLinks(search, statusRef.current, 1);
     }, 300);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
